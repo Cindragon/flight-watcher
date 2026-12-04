@@ -1,0 +1,78 @@
+name: Flight watcher
+
+# Checks flight prices twice a day and emails when a fare is unusually cheap.
+# Price history is kept on the `flight-watcher-data` branch, never on main.
+# Setup (secrets, variables) is described in README.md.
+
+on:
+  schedule:
+    - cron: "0 0,12 * * *" # 08:00 and 20:00 Taiwan time
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Price source (mock = fake prices, no quota used)"
+        type: choice
+        options: [serpapi, mock]
+        default: serpapi
+
+permissions:
+  contents: write # push the price history branch
+
+concurrency:
+  group: flight-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    # Scheduled runs stay off until the repository variable
+    # FLIGHT_WATCHER_ENABLED is set to "true" (after the secrets are in place).
+    if: github.event_name == 'workflow_dispatch' || vars.FLIGHT_WATCHER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      DATA_BRANCH: flight-watcher-data
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+
+      - name: Check out price history
+        run: |
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add --detach data FETCH_HEAD
+          else
+            git worktree add --orphan -b "$DATA_BRANCH" data
+          fi
+
+      - name: Check prices
+        run: npm run watch
+        env:
+          FLIGHT_PROVIDER: ${{ inputs.provider || 'serpapi' }}
+          DATA_DIR: data
+          FLIGHT_WATCHES_JSON: ${{ vars.FLIGHT_WATCHES_JSON }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+
+      - name: Save price history
+        # Mock prices are fake: never mix them into the real history.
+        if: always() && (inputs.provider || 'serpapi') != 'mock'
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No new prices to save."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Record flight prices $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin "HEAD:refs/heads/$DATA_BRANCH"

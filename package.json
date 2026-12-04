@@ -1,0 +1,25 @@
+{
+  "name": "flight-watcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checks flight prices on a schedule and emails when a fare is unusually cheap",
+  "engines": {
+    "node": "^22.12.0"
+  },
+  "scripts": {
+    "watch": "tsx src/index.ts",
+    "watch:mock": "tsx src/index.ts --provider=mock",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

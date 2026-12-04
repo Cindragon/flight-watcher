@@ -1,0 +1,10 @@
+node_modules/
+# Local price history (in GitHub it lives on the flight-watcher-data branch)
+data/
+.env
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

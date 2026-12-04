@@ -1,0 +1,34 @@
+{
+  "currency": "TWD",
+  "lookbackDays": 90,
+  "minSamples": 14,
+  "rule": { "type": "percentile", "percentile": 10 },
+  "realertAfterDays": 7,
+  "maxSearchesPerRun": 6,
+  "watches": [
+    {
+      "id": "tpe-cmb-2027-09",
+      "label": "台北 ⇄ 可倫坡（斯里蘭卡）",
+      "from": "TPE",
+      "to": "CMB",
+      "outbound": "2027-09-24",
+      "return": "2027-10-03"
+    },
+    {
+      "id": "khh-cmb-2027-09",
+      "label": "高雄 ⇄ 可倫坡（斯里蘭卡）",
+      "from": "KHH",
+      "to": "CMB",
+      "outbound": "2027-09-24",
+      "return": "2027-10-03"
+    },
+    {
+      "id": "tpe-tas-2027-05",
+      "label": "台北 ⇄ 塔什干（烏茲別克）",
+      "from": "TPE",
+      "to": "TAS",
+      "outbound": "2027-05-07",
+      "return": "2027-05-17"
+    }
+  ]
+}
