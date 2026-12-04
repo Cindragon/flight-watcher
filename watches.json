@@ -7,28 +7,20 @@
   "maxSearchesPerRun": 6,
   "watches": [
     {
-      "id": "tpe-cmb-2027-09",
-      "label": "台北 ⇄ 可倫坡（斯里蘭卡）",
+      "id": "tpe-tyo-2027-03",
+      "label": "台北 ⇄ 東京（成田／羽田）",
       "from": "TPE",
-      "to": "CMB",
-      "outbound": "2027-09-24",
-      "return": "2027-10-03"
+      "to": "NRT,HND",
+      "outbound": "2027-03-19",
+      "return": "2027-03-24"
     },
     {
-      "id": "khh-cmb-2027-09",
-      "label": "高雄 ⇄ 可倫坡（斯里蘭卡）",
-      "from": "KHH",
-      "to": "CMB",
-      "outbound": "2027-09-24",
-      "return": "2027-10-03"
-    },
-    {
-      "id": "tpe-tas-2027-05",
-      "label": "台北 ⇄ 塔什干（烏茲別克）",
+      "id": "tpe-osa-2027-03",
+      "label": "台北 ⇄ 大阪（關西）",
       "from": "TPE",
-      "to": "TAS",
-      "outbound": "2027-05-07",
-      "return": "2027-05-17"
+      "to": "KIX",
+      "outbound": "2027-03-19",
+      "return": "2027-03-24"
     }
   ]
 }

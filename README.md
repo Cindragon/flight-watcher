@@ -37,10 +37,10 @@ GitHub Actions（每天 08:00、20:00）
   "realertAfterDays": 7,
   "maxSearchesPerRun": 6,
   "watches": [
-    { "id": "tpe-cmb-2027-09", "label": "台北 ⇄ 可倫坡", "from": "TPE", "to": "CMB",
-      "outbound": "2027-09-24", "return": "2027-10-03" },
-    { "id": "khh-tyo-2027-02", "label": "高雄 ⇄ 東京", "from": "KHH", "to": "NRT,HND",
-      "outbound": "2027-02-05" }
+    { "id": "tpe-tyo-2027-03", "label": "台北 ⇄ 東京", "from": "TPE", "to": "NRT,HND",
+      "outbound": "2027-03-19", "return": "2027-03-24" },
+    { "id": "tpe-osa-2027-03", "label": "台北 → 大阪（單程）", "from": "TPE", "to": "KIX",
+      "outbound": "2027-03-19" }
   ]
 }
 ```
