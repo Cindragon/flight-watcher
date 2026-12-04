@@ -10,10 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       provider:
-        description: "Price source (mock = fake prices, no quota used)"
+        description: "Price source (auto = whichever API key is set; mock = fake prices, no quota used)"
         type: choice
-        options: [serpapi, mock]
-        default: serpapi
+        options: [auto, searchapi, serpapi, mock]
+        default: auto
 
 permissions:
   contents: write # push the price history branch
@@ -51,9 +51,10 @@ jobs:
       - name: Check prices
         run: npm run watch
         env:
-          FLIGHT_PROVIDER: ${{ inputs.provider || 'serpapi' }}
+          FLIGHT_PROVIDER: ${{ inputs.provider || vars.FLIGHT_PROVIDER || 'auto' }}
           DATA_DIR: data
           FLIGHT_WATCHES_JSON: ${{ vars.FLIGHT_WATCHES_JSON }}
+          SEARCHAPI_KEY: ${{ secrets.SEARCHAPI_KEY }}
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -64,7 +65,7 @@ jobs:
 
       - name: Save price history
         # Mock prices are fake: never mix them into the real history.
-        if: always() && (inputs.provider || 'serpapi') != 'mock'
+        if: always() && (inputs.provider || vars.FLIGHT_PROVIDER || 'auto') != 'mock'
         working-directory: data
         run: |
           git add -A

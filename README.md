@@ -5,7 +5,7 @@
 
 ```
 GitHub Actions（每天 08:00、20:00）
-  → SerpApi（Google Flights 搜尋結果）查每條航線最低價
+  → SearchApi.io 或 SerpApi（Google Flights 搜尋結果）查每條航線最低價
   → 寫進 flight-watcher-data 分支的 prices.jsonl
   → 跟近 90 天的價格比較
   → 夠便宜就寄 Email，並在 Actions 執行頁面顯示一張價格表
@@ -54,27 +54,40 @@ GitHub Actions（每天 08:00、20:00）
 
 想比較「台北出 / 高雄回」這類組合，就各建一條 watch。
 
+## 價格來源
+
+兩家都是讀 Google Flights 的搜尋結果（Google Flights 沒有官方 API），擇一即可：
+
+| 來源 | Secret | 說明 |
+|------|------|------|
+| [SearchApi.io](https://www.searchapi.io/) | `SEARCHAPI_KEY` | API key 放在 HTTP header 傳送，不會出現在網址裡 |
+| [SerpApi](https://serpapi.com/) | `SERPAPI_KEY` | 回應裡附 Google Flights 連結 |
+
+預設 `auto`：有 `SEARCHAPI_KEY` 就用 SearchApi.io，否則用 SerpApi。想固定用某一家，把 repo 變數 `FLIGHT_PROVIDER` 設成 `searchapi` 或 `serpapi`；本機可用 `--provider=searchapi`。
+兩家拿到的是同一份 Google Flights 資料，中途換來源不影響已累積的價格歷史。
+
 ### 額度怎麼算
 
-每條航線每次執行用掉 1 次 SerpApi 搜尋。每天 2 次 × 30 天 = **每條航線每月 60 次**。
-SerpApi 免費方案的每月額度有限（以官網為準），航線多的話請降低頻率（改 workflow 的 `cron`）或升級方案。
+每條航線每次執行用掉 1 次搜尋。每天 2 次 × 30 天 = **每條航線每月 60 次**。
+兩家的免費方案每月額度都有限（以官網為準），航線多的話請降低頻率（改 workflow 的 `cron`）或升級方案。
 
 ## 啟用步驟
 
-1. 到 [SerpApi](https://serpapi.com/) 註冊並取得 API key。
+1. 到 [SearchApi.io](https://www.searchapi.io/) 或 [SerpApi](https://serpapi.com/) 註冊並取得 API key。
 2. 準備寄信用的 SMTP。用 Gmail 的話：帳號開啟兩步驟驗證 → 建立「應用程式密碼」，`SMTP_HOST=smtp.gmail.com`、`SMTP_PORT=465`。
 3. GitHub repo → Settings → Secrets and variables → Actions：
 
    | 類型 | 名稱 | 內容 |
    |------|------|------|
-   | Secret | `SERPAPI_KEY` | SerpApi API key |
+   | Secret | `SEARCHAPI_KEY` 或 `SERPAPI_KEY` | 價格來源的 API key（擇一） |
    | Secret | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | 寄信伺服器與帳密（Gmail 用應用程式密碼） |
    | Secret | `ALERT_TO` | 收通知的 Email |
    | Secret | `ALERT_FROM` | 選填，寄件人，預設同 `SMTP_USER` |
    | Variable | `FLIGHT_WATCHES_JSON` | 選填，取代 `watches.json` |
+   | Variable | `FLIGHT_PROVIDER` | 選填，`searchapi` / `serpapi`，預設 `auto` |
    | Variable | `FLIGHT_WATCHER_ENABLED` | 設成 `true` 才會開始定時執行 |
 
-4. Actions → **Flight watcher** → Run workflow：先選 `mock` 試跑（假資料、不扣額度、不寫入歷史），再選 `serpapi` 跑一次真的。
+4. Actions → **Flight watcher** → Run workflow：先選 `mock` 試跑（假資料、不扣額度、不寫入歷史），再選 `auto` 跑一次真的。
 5. 每次執行的價格表會出現在該次 run 的 Summary 頁面；價格歷史在 `flight-watcher-data` 分支。
 
 > GitHub 對長時間沒有活動的 repo 會自動停用排程 workflow，收到 GitHub 通知時到 Actions 頁面重新啟用即可。
@@ -86,7 +99,7 @@ git clone https://github.com/Cindragon/flight-watcher.git
 cd flight-watcher
 npm install
 npm run watch:mock        # 假資料，資料寫到 ./data（已加入 .gitignore）
-SERPAPI_KEY=... npm run watch
+SEARCHAPI_KEY=... npm run watch     # 或 SERPAPI_KEY=...
 npm test
 npm run typecheck
 ```
@@ -103,6 +116,8 @@ flight-watcher/
 │   ├── store.ts            # prices.jsonl / alerts.json 讀寫
 │   ├── notify.ts           # Email 內容、SMTP 寄送、Actions Summary 表格
 │   └── providers/
+│       ├── index.ts        # 依設定或已設定的 key 選擇價格來源
+│       ├── searchapi.ts    # SearchApi.io Google Flights
 │       ├── serpapi.ts      # SerpApi Google Flights
 │       └── mock.ts         # 模擬票價（測試用）
 ├── test/                   # vitest
