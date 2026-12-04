@@ -1,28 +1,18 @@
 import { appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadConfig } from './config';
-import { mockProvider } from './providers/mock';
-import { serpApiProvider } from './providers/serpapi';
-import type { FlightProvider } from './providers/types';
+import { pickProvider } from './providers';
 import { buildEmail, buildSummary, mailSettings, money, sendEmail, type RunResult } from './notify';
 import { decide } from './stats';
 import { Store } from './store';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function pickProvider(argv: string[], env: NodeJS.ProcessEnv): FlightProvider {
-  const name = argv.find((a) => a.startsWith('--provider='))?.split('=')[1] ?? env.FLIGHT_PROVIDER;
-  if (name === 'mock') return mockProvider();
-  if (!env.SERPAPI_KEY) {
-    throw new Error('SERPAPI_KEY is not set. Use --provider=mock to try it without a key.');
-  }
-  return serpApiProvider(env.SERPAPI_KEY);
-}
-
 async function main() {
   const env = process.env;
   const config = loadConfig(env);
   const provider = pickProvider(process.argv, env);
+  console.log(`Price source: ${provider.name}`);
   const store = new Store(env.DATA_DIR ?? path.join(__dirname, '..', 'data'));
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
