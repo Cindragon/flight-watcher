@@ -10,7 +10,8 @@
     "watch": "tsx src/index.ts",
     "watch:mock": "tsx src/index.ts --provider=mock",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test-email": "tsx src/test-email.ts"
   },
   "dependencies": {
     "nodemailer": "^10.6.3"

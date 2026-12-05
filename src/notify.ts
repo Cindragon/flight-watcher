@@ -77,17 +77,20 @@ export interface MailSettings {
   to: string;
 }
 
-/** Returns null when SMTP isn't configured, so a run can still log alerts. */
+/**
+ * Returns null when SMTP isn't configured, so a run can still log alerts.
+ * ALERT_TO defaults to SMTP_USER (send the alerts to yourself).
+ */
 export function mailSettings(env: NodeJS.ProcessEnv): MailSettings | null {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, ALERT_TO, ALERT_FROM } = env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !ALERT_TO) return null;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
   return {
     host: SMTP_HOST,
     port: Number(SMTP_PORT) || 465,
     user: SMTP_USER,
     pass: SMTP_PASS,
     from: ALERT_FROM || SMTP_USER,
-    to: ALERT_TO,
+    to: ALERT_TO || SMTP_USER,
   };
 }
 
@@ -99,4 +102,16 @@ export async function sendEmail(settings: MailSettings, mail: { subject: string;
     auth: { user: settings.user, pass: settings.pass },
   });
   await transport.sendMail({ from: settings.from, to: settings.to, ...mail });
+}
+
+export function buildTestEmail(now: Date): { subject: string; text: string } {
+  const at = now.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
+  return {
+    subject: '✈️ flight-watcher 測試信',
+    text: [
+      `這是一封測試信（${at}，台灣時間）。`,
+      '收到這封信，代表 SMTP 設定正確；之後出現好價時，通知會寄到這個信箱。',
+      '— flight-watcher',
+    ].join('\n\n'),
+  };
 }
