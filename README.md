@@ -81,13 +81,15 @@ GitHub Actions（每天 08:00、20:00）
    |------|------|------|
    | Secret | `SEARCHAPI_KEY` 或 `SERPAPI_KEY` | 價格來源的 API key（擇一） |
    | Secret | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | 寄信伺服器與帳密（Gmail 用應用程式密碼） |
-   | Secret | `ALERT_TO` | 收通知的 Email |
+   | Secret | `ALERT_TO` | 選填，收通知的 Email，預設寄給 `SMTP_USER` 自己 |
    | Secret | `ALERT_FROM` | 選填，寄件人，預設同 `SMTP_USER` |
    | Variable | `FLIGHT_WATCHES_JSON` | 選填，取代 `watches.json` |
    | Variable | `FLIGHT_PROVIDER` | 選填，`searchapi` / `serpapi`，預設 `auto` |
    | Variable | `FLIGHT_WATCHER_ENABLED` | 設成 `true` 才會開始定時執行 |
 
 4. Actions → **Flight watcher** → Run workflow：先選 `mock` 試跑（假資料、不扣額度、不寫入歷史），再選 `auto` 跑一次真的。
+   勾選 **test_email** 只會寄一封測試信，用來確認 SMTP 設定（不查價、不扣額度）：
+   `gh workflow run watch.yml -R Cindragon/flight-watcher -f test_email=true`
 5. 每次執行的價格表會出現在該次 run 的 Summary 頁面；價格歷史在 `flight-watcher-data` 分支。
 
 > GitHub 對長時間沒有活動的 repo 會自動停用排程 workflow，收到 GitHub 通知時到 Actions 頁面重新啟用即可。
@@ -99,6 +101,7 @@ git clone https://github.com/Cindragon/flight-watcher.git
 cd flight-watcher
 npm install
 npm run watch:mock        # 假資料，資料寫到 ./data（已加入 .gitignore）
+npm run test-email        # 用 SMTP_* 環境變數寄一封測試信
 SEARCHAPI_KEY=... npm run watch     # 或 SERPAPI_KEY=...
 npm test
 npm run typecheck
@@ -115,6 +118,7 @@ flight-watcher/
 │   ├── stats.ts            # 平均、標準差、百分位、是否通知
 │   ├── store.ts            # prices.jsonl / alerts.json 讀寫
 │   ├── notify.ts           # Email 內容、SMTP 寄送、Actions Summary 表格
+│   ├── test-email.ts       # 寄測試信（test_email 選項）
 │   └── providers/
 │       ├── index.ts        # 依設定或已設定的 key 選擇價格來源
 │       ├── searchapi.ts    # SearchApi.io Google Flights
