@@ -1,12 +1,12 @@
 name: Flight watcher
 
-# Checks flight prices twice a day and emails when a fare is unusually cheap.
+# Checks flight prices once a day and emails when a fare is unusually cheap.
 # Price history is kept on the `flight-watcher-data` branch, never on main.
 # Setup (secrets, variables) is described in README.md.
 
 on:
   schedule:
-    - cron: "0 0,12 * * *" # 08:00 and 20:00 Taiwan time
+    - cron: "0 0 * * *" # 08:00 Taiwan time
   workflow_dispatch:
     inputs:
       provider:
