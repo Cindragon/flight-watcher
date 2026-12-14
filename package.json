@@ -14,10 +14,10 @@
     "test-email": "tsx src/test-email.ts"
   },
   "dependencies": {
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.6"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
