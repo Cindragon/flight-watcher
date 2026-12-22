@@ -1,4 +1,6 @@
 import type { Watch } from '../config';
+import { TransientError } from '../retry';
+import { getJson, isTransientStatus } from './http';
 import { parseSerpResponse } from './serpapi';
 import type { FlightProvider, Quote } from './types';
 
@@ -65,13 +67,17 @@ export function searchApiProvider(apiKey: string, fetchImpl: typeof fetch = fetc
       if (watch.return) params.set('return_date', watch.return);
 
       // The key goes in a header, so it never appears in a URL or log line.
-      const res = await fetchImpl(`https://www.searchapi.io/api/v1/search?${params}`, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-        signal: AbortSignal.timeout(60_000),
-      });
-      const body = (await res.json().catch(() => ({}))) as SearchApiResponse;
+      const { res, body } = await getJson<SearchApiResponse>(
+        fetchImpl,
+        'SearchApi',
+        `https://www.searchapi.io/api/v1/search?${params}`,
+        { Authorization: `Bearer ${apiKey}` },
+      );
       if (!res.ok || body.error) {
-        throw new Error(`SearchApi ${res.status}: ${body.error ?? res.statusText}`);
+        const message = `SearchApi ${res.status}: ${body.error ?? res.statusText}`;
+        // Now and then it rejects airport codes that work on the next try.
+        const flaky = res.status === 400 && /doesn't recognize/i.test(String(body.error));
+        throw flaky || isTransientStatus(res.status) ? new TransientError(message) : new Error(message);
       }
       return parseSearchApiResponse(body, watch, currency);
     },
