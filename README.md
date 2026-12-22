@@ -68,7 +68,8 @@ GitHub Actions（每天 08:00）
 
 ### 額度怎麼算
 
-每條航線每次執行用掉 1 次搜尋。每天 1 次 × 30 天 = **每條航線每月約 30 次**。
+每條航線每次執行送出 1 次搜尋。每天 1 次 × 30 天 = **每條航線每月約 30 次**。
+遇到暫時性錯誤（連線失敗、逾時、伺服器錯誤、SearchApi.io 偶發的「不認得機場代碼」）會自動重試，每條航線每次執行最多送出 3 次；key 錯誤或額度用完（429）不會重試。
 兩家的免費方案每月額度都有限（以官網為準），航線多的話請降低頻率（改 workflow 的 `cron`）或升級方案。
 
 ## 啟用步驟
@@ -116,11 +117,13 @@ flight-watcher/
 │   ├── index.ts            # 主流程：查價 → 存檔 → 判斷 → 通知
 │   ├── config.ts           # 讀取與驗證設定（FLIGHT_WATCHES_JSON 優先）
 │   ├── stats.ts            # 平均、標準差、百分位、是否通知
+│   ├── retry.ts            # 暫時性錯誤的重試（指數退避 + 隨機抖動）
 │   ├── store.ts            # prices.jsonl / alerts.json 讀寫
 │   ├── notify.ts           # Email 內容、SMTP 寄送、Actions Summary 表格
 │   ├── test-email.ts       # 寄測試信（test_email 選項）
 │   └── providers/
 │       ├── index.ts        # 依設定或已設定的 key 選擇價格來源
+│       ├── http.ts         # 共用的 HTTP 請求：逾時、連線錯誤、回應格式
 │       ├── searchapi.ts    # SearchApi.io Google Flights
 │       ├── serpapi.ts      # SerpApi Google Flights
 │       └── mock.ts         # 模擬票價（測試用）

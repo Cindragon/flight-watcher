@@ -3,6 +3,7 @@ import path from 'node:path';
 import { loadConfig } from './config';
 import { pickProvider } from './providers';
 import { buildEmail, buildSummary, mailSettings, money, sendEmail, type RunResult } from './notify';
+import { withRetry } from './retry';
 import { decide } from './stats';
 import { Store } from './store';
 
@@ -33,7 +34,10 @@ async function main() {
   for (const watch of batch) {
     const history = store.history(watch.id, config.currency, since);
     try {
-      const quote = await provider.quote(watch, config.currency);
+      const quote = await withRetry(() => provider.quote(watch, config.currency), {
+        onRetry: (err, attempt, delayMs) =>
+          console.warn(`${watch.id}: ${err.message} — try ${attempt} in ${(delayMs / 1000).toFixed(1)}s`),
+      });
       if (!quote) {
         results.push({ watch, samples: history.length });
         console.log(`${watch.id}: no flights found`);

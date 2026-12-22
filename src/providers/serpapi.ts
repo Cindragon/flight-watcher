@@ -1,4 +1,6 @@
 import type { Watch } from '../config';
+import { TransientError } from '../retry';
+import { getJson, isTransientStatus } from './http';
 import type { FlightProvider, PriceLevel, Quote } from './types';
 
 /**
@@ -80,15 +82,17 @@ export function serpApiProvider(apiKey: string, fetchImpl: typeof fetch = fetch)
       });
       if (watch.return) params.set('return_date', watch.return);
 
-      const res = await fetchImpl(`https://serpapi.com/search.json?${params}`, {
-        signal: AbortSignal.timeout(60_000),
-      });
-      const body = (await res.json().catch(() => ({}))) as SerpResponse;
+      const { res, body } = await getJson<SerpResponse>(
+        fetchImpl,
+        'SerpApi',
+        `https://serpapi.com/search.json?${params}`,
+      );
       // SerpApi reports "no results" as an error string, not as an empty list.
       if (body.error && /hasn't returned any results/i.test(body.error)) return null;
       if (!res.ok || body.error) {
         // Never echo the URL: it carries the API key.
-        throw new Error(`SerpApi ${res.status}: ${body.error ?? res.statusText}`);
+        const message = `SerpApi ${res.status}: ${body.error ?? res.statusText}`;
+        throw isTransientStatus(res.status) ? new TransientError(message) : new Error(message);
       }
       return parseSerpResponse(body);
     },
