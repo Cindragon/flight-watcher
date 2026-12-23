@@ -1,10 +1,10 @@
 # flight-watcher — 機票好價通知
 
-每兩天自動查一次機票價格，把歷史價格存起來；票價明顯比平常便宜時寄 Email 通知你。
+每天自動查一次機票價格，把歷史價格存起來；票價明顯比平常便宜時寄 Email 通知你。
 靈感來自「用 MCP 串 Google Flights，低於年均 2 個標準差就通知」的做法，但改成不用 AI、不花 token 的排程程式。
 
 ```
-GitHub Actions（每月單數日 08:00）
+GitHub Actions（每天 08:00）
   → SerpApi（備用：SearchApi.io；Google Flights 搜尋結果）查每條航線最低價
   → 寫進 flight-watcher-data 分支的 prices.jsonl
   → 跟近 90 天的價格比較
@@ -15,7 +15,7 @@ GitHub Actions（每月單數日 08:00）
 
 | 情況 | 什麼時候通知 |
 |------|------|
-| 歷史資料還不夠（少於 `minSamples` 筆，預設 14 筆 ≈ 四週） | Google Flights 自己判定這個價格是「低價」 |
+| 歷史資料還不夠（少於 `minSamples` 筆，預設 14 筆 ≈ 兩週） | Google Flights 自己判定這個價格是「低價」 |
 | 資料足夠，`rule.type: "percentile"`（預設） | 價格 ≤ 近 `lookbackDays` 天的第 `percentile` 百分位（預設第 10 百分位） |
 | 資料足夠，`rule.type: "stddev"` | 價格 ≤ 平均 − `k` 個標準差（原文的做法，`k: 2`） |
 
@@ -68,7 +68,7 @@ GitHub Actions（每月單數日 08:00）
 
 ### 額度怎麼算
 
-每條航線每次執行送出 1 次搜尋。每兩天 1 次 = **每條航線每月約 15 次**。
+每條航線每次執行送出 1 次搜尋。每天 1 次 × 30 天 = **每條航線每月約 30 次**。
 遇到暫時性錯誤（連線失敗、逾時、伺服器錯誤、SearchApi.io 偶發的「不認得機場代碼」）會自動重試，每條航線每次執行最多送出 3 次；key 錯誤或額度用完（429）不會重試。
 兩家的免費方案每月額度都有限（以官網為準），航線多的話請降低頻率（改 workflow 的 `cron`）或升級方案。
 
@@ -129,7 +129,7 @@ flight-watcher/
 │       └── mock.ts         # 模擬票價（測試用）
 ├── test/                   # vitest
 └── .github/workflows/
-    ├── watch.yml           # 每兩天查價一次（Flight watcher）
+    ├── watch.yml           # 每天查價一次（Flight watcher）
     └── ci.yml              # typecheck + 測試
 ```
 
