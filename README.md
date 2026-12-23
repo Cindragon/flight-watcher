@@ -5,7 +5,7 @@
 
 ```
 GitHub Actions（每月單數日 08:00）
-  → SearchApi.io 或 SerpApi（Google Flights 搜尋結果）查每條航線最低價
+  → SerpApi（備用：SearchApi.io；Google Flights 搜尋結果）查每條航線最低價
   → 寫進 flight-watcher-data 分支的 prices.jsonl
   → 跟近 90 天的價格比較
   → 夠便宜就寄 Email，並在 Actions 執行頁面顯示一張價格表
@@ -60,10 +60,10 @@ GitHub Actions（每月單數日 08:00）
 
 | 來源 | Secret | 說明 |
 |------|------|------|
-| [SearchApi.io](https://www.searchapi.io/) | `SEARCHAPI_KEY` | API key 放在 HTTP header 傳送，不會出現在網址裡 |
-| [SerpApi](https://serpapi.com/) | `SERPAPI_KEY` | 回應裡附 Google Flights 連結 |
+| [SerpApi](https://serpapi.com/)（預設） | `SERPAPI_KEY` | 免費方案每月 250 次（以官網為準）；回應裡附 Google Flights 連結 |
+| [SearchApi.io](https://www.searchapi.io/) | `SEARCHAPI_KEY` | 備用；API key 放在 HTTP header 傳送，不會出現在網址裡 |
 
-預設 `auto`：有 `SEARCHAPI_KEY` 就用 SearchApi.io，否則用 SerpApi。想固定用某一家，把 repo 變數 `FLIGHT_PROVIDER` 設成 `searchapi` 或 `serpapi`；本機可用 `--provider=searchapi`。
+預設 `auto`：有 `SERPAPI_KEY` 就用 SerpApi，否則用 SearchApi.io。查價失敗時不會自動換另一家。想固定用某一家，把 repo 變數 `FLIGHT_PROVIDER` 設成 `serpapi` 或 `searchapi`；本機可用 `--provider=searchapi`。
 兩家拿到的是同一份 Google Flights 資料，中途換來源不影響已累積的價格歷史。
 
 ### 額度怎麼算
@@ -74,18 +74,18 @@ GitHub Actions（每月單數日 08:00）
 
 ## 啟用步驟
 
-1. 到 [SearchApi.io](https://www.searchapi.io/) 或 [SerpApi](https://serpapi.com/) 註冊並取得 API key。
+1. 到 [SerpApi](https://serpapi.com/)（或 [SearchApi.io](https://www.searchapi.io/)）註冊並取得 API key。
 2. 準備寄信用的 SMTP。用 Gmail 的話：帳號開啟兩步驟驗證 → 建立「應用程式密碼」，`SMTP_HOST=smtp.gmail.com`、`SMTP_PORT=465`。
 3. GitHub repo → Settings → Secrets and variables → Actions：
 
    | 類型 | 名稱 | 內容 |
    |------|------|------|
-   | Secret | `SEARCHAPI_KEY` 或 `SERPAPI_KEY` | 價格來源的 API key（擇一） |
+   | Secret | `SERPAPI_KEY` 或 `SEARCHAPI_KEY` | 價格來源的 API key（擇一） |
    | Secret | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | 寄信伺服器與帳密（Gmail 用應用程式密碼） |
    | Secret | `ALERT_TO` | 選填，收通知的 Email，預設寄給 `SMTP_USER` 自己 |
    | Secret | `ALERT_FROM` | 選填，寄件人，預設同 `SMTP_USER` |
    | Variable | `FLIGHT_WATCHES_JSON` | 選填，取代 `watches.json` |
-   | Variable | `FLIGHT_PROVIDER` | 選填，`searchapi` / `serpapi`，預設 `auto` |
+   | Variable | `FLIGHT_PROVIDER` | 選填，`serpapi` / `searchapi`，預設 `auto` |
    | Variable | `FLIGHT_WATCHER_ENABLED` | 設成 `true` 才會開始定時執行 |
 
 4. Actions → **Flight watcher** → Run workflow：先選 `mock` 試跑（假資料、不扣額度、不寫入歷史），再選 `auto` 跑一次真的。
@@ -103,7 +103,7 @@ cd flight-watcher
 npm install
 npm run watch:mock        # 假資料，資料寫到 ./data（已加入 .gitignore）
 npm run test-email        # 用 SMTP_* 環境變數寄一封測試信
-SEARCHAPI_KEY=... npm run watch     # 或 SERPAPI_KEY=...
+SERPAPI_KEY=... npm run watch     # 或 SEARCHAPI_KEY=...
 npm test
 npm run typecheck
 ```

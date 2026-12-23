@@ -71,9 +71,9 @@ it('reports API errors', async () => {
 });
 
 it('picks the provider from the flag, the env, or whichever key is set', () => {
-  expect(pickProvider([], { SEARCHAPI_KEY: 'a', SERPAPI_KEY: 'b' }).name).toBe('searchapi');
-  expect(pickProvider([], { SERPAPI_KEY: 'b' }).name).toBe('serpapi');
-  expect(pickProvider(['--provider=serpapi'], { SEARCHAPI_KEY: 'a', SERPAPI_KEY: 'b' }).name).toBe('serpapi');
+  expect(pickProvider([], { SEARCHAPI_KEY: 'a', SERPAPI_KEY: 'b' }).name).toBe('serpapi');
+  expect(pickProvider([], { SEARCHAPI_KEY: 'a', SERPAPI_KEY: '' }).name).toBe('searchapi');
+  expect(pickProvider(['--provider=searchapi'], { SEARCHAPI_KEY: 'a', SERPAPI_KEY: 'b' }).name).toBe('searchapi');
   expect(pickProvider([], { FLIGHT_PROVIDER: 'mock' }).name).toBe('mock');
   expect(() => pickProvider([], {})).toThrow(/No API key/);
   expect(() => pickProvider(['--provider=searchapi'], {})).toThrow(/SEARCHAPI_KEY/);

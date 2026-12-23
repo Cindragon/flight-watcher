@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { TransientError } from '../src/retry';
 import { parseSerpResponse, serpApiProvider } from '../src/providers/serpapi';
 
 const watch = { id: 'w', label: 'w', from: 'TPE', to: 'WAW', outbound: '2027-03-12', return: '2027-03-20' };
@@ -56,4 +57,14 @@ it('treats "no results" as no flights and other errors as failures without leaki
   const err = await serpApiProvider('secret', bad.impl).quote(watch, 'TWD').catch((e: Error) => e);
   expect(String(err)).toMatch(/Invalid API key/);
   expect(String(err)).not.toMatch(/secret/);
+});
+
+it('marks a search SerpApi could not finish as worth retrying, but not a bad key', async () => {
+  const quote = (status: number, error: string) =>
+    serpApiProvider('secret', (async () => new Response(JSON.stringify({ error }), { status })) as typeof fetch)
+      .quote(watch, 'TWD')
+      .catch((e: unknown) => e);
+  expect(await quote(200, "We couldn't get valid results for this search. Please try again later.")).toBeInstanceOf(TransientError);
+  expect(await quote(401, 'Invalid API key.')).not.toBeInstanceOf(TransientError);
+  expect(await quote(429, 'Your account has run out of searches.')).not.toBeInstanceOf(TransientError);
 });
