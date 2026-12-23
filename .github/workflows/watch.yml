@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       provider:
-        description: "Price source (auto = whichever API key is set; mock = fake prices, no quota used)"
+        description: "Price source (auto = whichever API key is set, SerpApi first; mock = fake prices, no quota used)"
         type: choice
         options: [auto, searchapi, serpapi, mock]
         default: auto
@@ -71,8 +71,8 @@ jobs:
           FLIGHT_PROVIDER: ${{ inputs.provider || vars.FLIGHT_PROVIDER || 'auto' }}
           DATA_DIR: data
           FLIGHT_WATCHES_JSON: ${{ vars.FLIGHT_WATCHES_JSON }}
-          SEARCHAPI_KEY: ${{ secrets.SEARCHAPI_KEY }}
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SEARCHAPI_KEY: ${{ secrets.SEARCHAPI_KEY }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}

@@ -92,7 +92,8 @@ export function serpApiProvider(apiKey: string, fetchImpl: typeof fetch = fetch)
       if (!res.ok || body.error) {
         // Never echo the URL: it carries the API key.
         const message = `SerpApi ${res.status}: ${body.error ?? res.statusText}`;
-        throw isTransientStatus(res.status) ? new TransientError(message) : new Error(message);
+        const transient = isTransientStatus(res.status) || /try again later/i.test(body.error ?? '');
+        throw transient ? new TransientError(message) : new Error(message);
       }
       return parseSerpResponse(body);
     },

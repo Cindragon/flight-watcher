@@ -7,7 +7,7 @@ export const PROVIDERS = ['auto', 'searchapi', 'serpapi', 'mock'] as const;
 
 /**
  * Chooses the price source from --provider=..., else FLIGHT_PROVIDER.
- * "auto" (the default) uses whichever API key is set, SearchApi first.
+ * "auto" (the default) uses whichever API key is set, SerpApi first.
  */
 export function pickProvider(argv: string[], env: NodeJS.ProcessEnv): FlightProvider {
   const name =
@@ -23,10 +23,10 @@ export function pickProvider(argv: string[], env: NodeJS.ProcessEnv): FlightProv
       if (!env.SERPAPI_KEY) throw new Error('SERPAPI_KEY is not set.');
       return serpApiProvider(env.SERPAPI_KEY);
     case 'auto':
-      if (env.SEARCHAPI_KEY) return searchApiProvider(env.SEARCHAPI_KEY);
       if (env.SERPAPI_KEY) return serpApiProvider(env.SERPAPI_KEY);
+      if (env.SEARCHAPI_KEY) return searchApiProvider(env.SEARCHAPI_KEY);
       throw new Error(
-        'No API key: set SEARCHAPI_KEY or SERPAPI_KEY, or use --provider=mock to try it without one.',
+        'No API key: set SERPAPI_KEY or SEARCHAPI_KEY, or use --provider=mock to try it without one.',
       );
     default:
       throw new Error(`Unknown provider "${name}". Use one of: ${PROVIDERS.join(', ')}.`);
