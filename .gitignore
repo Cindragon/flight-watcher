@@ -8,3 +8,6 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/
+
+# AI handoff notes (local only)
+HANDOFF.md
