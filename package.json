@@ -14,7 +14,7 @@
     "test-email": "tsx src/test-email.ts"
   },
   "dependencies": {
-    "nodemailer": "^10.6.7"
+    "nodemailer": "^11.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
