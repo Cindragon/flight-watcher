@@ -52,3 +52,5 @@
 {"at":"2026-12-28T00:02:20.371Z","watchId":"tpe-osa-2027-03","price":8199,"currency":"TWD","priceLevel":"typical"}
 {"at":"2026-12-29T00:02:04.049Z","watchId":"tpe-tyo-2027-03","price":8136,"currency":"TWD","priceLevel":"typical"}
 {"at":"2026-12-29T00:02:04.049Z","watchId":"tpe-osa-2027-03","price":8591,"currency":"TWD","priceLevel":"typical"}
+{"at":"2026-12-30T00:02:17.495Z","watchId":"tpe-tyo-2027-03","price":6822,"currency":"TWD","priceLevel":"low"}
+{"at":"2026-12-30T00:02:17.495Z","watchId":"tpe-osa-2027-03","price":8389,"currency":"TWD","priceLevel":"typical"}
